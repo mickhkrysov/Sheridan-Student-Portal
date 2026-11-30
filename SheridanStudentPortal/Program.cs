@@ -9,6 +9,40 @@ public partial class Program
 {
 	private static async Task Main(string[] args)
 	{
+    builder.Services.Configure<RazorViewEngineOptions>(options =>
+{
+    options.ViewLocationFormats.Add(
+        "/Forum/Views/{1}/{0}.cshtml");
+
+    options.ViewLocationFormats.Add(
+        "/Forum/Views/Shared/{0}.cshtml");
+});
+
+// Forum database
+builder.Services.AddDbContext<ForumContext>(options =>
+    options.UseSqlite("Data Source=forum.db"));
+
+// Forum services
+builder.Services.AddScoped<DiscussionService>();
+builder.Services.AddScoped<IDiscussionService, DiscussionService>();
+builder.Services.AddScoped<PartnerMatchingService>();
+builder.Services.AddScoped<PetitionService>();
+builder.Services.AddScoped<FileService>();
+
+// Authentication
+// Keep your existing authentication registration here.
+
+// Build application
+
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+    });
+    
 		WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 		builder.Services.AddRazorPages();
@@ -36,6 +70,18 @@ public partial class Program
 
 		if(app.Environment.IsDevelopment())
 			await PortalDataSeeder.SeedAsync(app.Services);
+// Initialize database
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider
+        .GetRequiredService<ForumContext>();
+
+    db.Database.EnsureCreated();
+}
+
+// Middleware
+app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 		if(!app.Environment.IsDevelopment())
 		{
