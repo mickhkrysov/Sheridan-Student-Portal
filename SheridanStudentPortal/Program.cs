@@ -1,17 +1,15 @@
-using Forum.Data;
-using Forum.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Mvc.Razor;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using SheridanStudentPortal.Infrastructure.Identity;
+using SheridanStudentPortal.Infrastructure.Persistence;
+using SheridanStudentPortal.Pages.ScheduleBuilder;
 
-var builder = WebApplication.CreateBuilder(args);
-
-// Register Razor Pages and MVC
-builder.Services.AddRazorPages();
-builder.Services.AddControllersWithViews();
-
-// Forum view locations
-builder.Services.Configure<RazorViewEngineOptions>(options =>
+public partial class Program
+{
+	private static async Task Main(string[] args)
+	{
+    builder.Services.Configure<RazorViewEngineOptions>(options =>
 {
     options.ViewLocationFormats.Add(
         "/Forum/Views/{1}/{0}.cshtml");
@@ -44,11 +42,34 @@ builder.Services
         options.LoginPath = "/Account/Login";
         options.AccessDeniedPath = "/Account/AccessDenied";
     });
+    
+		WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddAuthorization();
+		builder.Services.AddRazorPages();
+		builder.Services.AddSignalR();
 
-var app = builder.Build();
+		string connectionString = builder.Configuration.GetConnectionString("SheridanPortal") ?? throw new InvalidOperationException("ConnectionStrings:SheridanPortal is required.");
 
+		builder.Services.AddDbContext<PortalDbContext>(options => options.UseSqlServer(connectionString));
+
+		builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
+		{
+			options.User.AllowedUserNameCharacters = "0123456789";
+			options.Stores.MaxLengthForKeys = 128;
+		}).AddEntityFrameworkStores<PortalDbContext>();
+
+		builder.Services.ConfigureApplicationCookie(options =>
+		{
+			options.LoginPath = "/Account/Login";
+			options.AccessDeniedPath = "/Account/AccessDenied";
+		});
+
+		builder.Services.AddAuthorization();
+
+		WebApplication app = builder.Build();
+
+		if(app.Environment.IsDevelopment())
+			await PortalDataSeeder.SeedAsync(app.Services);
 // Initialize database
 using (var scope = app.Services.CreateScope())
 {
@@ -62,17 +83,21 @@ using (var scope = app.Services.CreateScope())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
-app.UseRouting();
+		if(!app.Environment.IsDevelopment())
+		{
+			app.UseExceptionHandler("/Error");
+			app.UseHsts();
+		}
 
-app.UseAuthentication();
-app.UseAuthorization();
+		app.UseHttpsRedirection();
+		app.UseRouting();
+		app.UseAuthentication();
+		app.UseAuthorization();
 
-// Routes
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Post}/{action=Index}/{id?}");
+		app.MapStaticAssets();
+		app.MapRazorPages().WithStaticAssets();
+		app.MapHub<ScheduleBuilderHub>("/hubs/ScheduleBuilder").RequireAuthorization(new AuthorizeAttribute { Roles = "Student" });
 
-app.MapControllers();
-app.MapRazorPages();
-
-app.Run();
+		await app.RunAsync();
+	}
+}
