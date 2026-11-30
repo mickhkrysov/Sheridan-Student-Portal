@@ -18,8 +18,8 @@ public sealed class PortalDbContext(DbContextOptions<PortalDbContext> options) :
 		modelBuilder.Entity<Student>(student =>
 		{
 			student.Property(row => row.Id).ValueGeneratedNever();
-			student.Property(row => row.FirstName).HasMaxLength(100);
-			student.Property(row => row.LastName).HasMaxLength(100);
+			student.Property(row => row.FirstName).HasMaxLength(24);
+			student.Property(row => row.LastName).HasMaxLength(24);
 
 			student.HasOne<IdentityUser>().WithOne().HasForeignKey<Student>(row => row.Id).OnDelete(DeleteBehavior.Restrict);
 		});

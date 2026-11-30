@@ -1,6 +1,7 @@
 ﻿namespace SheridanStudentPortal.Domain.Foundation.Course
 {
-	public class Section
+	public class CourseSection : Course
 	{
+
 	}
 }

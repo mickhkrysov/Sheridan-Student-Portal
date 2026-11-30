@@ -10,8 +10,6 @@ namespace SheridanStudentPortal.Pages.ScheduleBuilder;
 [Authorize(Roles = "Student")]
 public sealed class ScheduleBuilderModel(UserManager<IdentityUser> users, PortalDbContext db) : PageModel
 {
-	public PlannerStudentViewModel Student { get; private set; } = null!;
-
 	public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
 	{
 		string? accountId = users.GetUserId(User);
@@ -31,5 +29,3 @@ public sealed class ScheduleBuilderModel(UserManager<IdentityUser> users, Portal
 		return Page();
 	}
 }
-
-public sealed record PlannerStudentViewModel(string FirstName, string LastName);
