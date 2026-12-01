@@ -1,7 +1,7 @@
 ﻿// Principal author: Kharag Singh — Notes functionality.
 using Forum.Data;
 using Forum.Models;
-using Forum.Models;
+
 namespace Forum.Services
 {
     // Handles creating, viewing, updating, and deleting student notes.
