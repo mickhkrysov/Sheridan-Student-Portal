@@ -1,6 +1,5 @@
-// Principal author: Iaroslava Krysova (Mik) — proposed contribution; review before submission.
+// Iaroslava Krysova
 namespace Forum.Models;
-/// <summary>Abstract base for records owned by a student.</summary>
 public abstract class OwnedRecord
 {
     /// <summary>Gets or sets Author.</summary>
