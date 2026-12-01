@@ -53,6 +53,11 @@ public partial class Program
         builder.Services.AddScoped<PetitionService>();
         builder.Services.AddScoped<FileService>();
 
+        builder.Services.AddScoped<NoteService>();
+        builder.Services.AddScoped<FeedbackService>();
+        builder.Services.AddScoped<FeedbackSummaryService>();
+        builder.Services.AddScoped<CourseRecommendationService>();
+        builder.Services.AddScoped<CourseInformationService>();
         // Main student portal database - SQL Server
         string connectionString = builder.Configuration
             .GetConnectionString("SheridanPortal")

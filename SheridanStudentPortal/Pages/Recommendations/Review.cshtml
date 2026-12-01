@@ -1,0 +1,69 @@
+﻿@page
+@model Forum.Pages.Recommendations.ReviewModel
+
+@{
+    ViewData["Title"] = "Review Course Recommendations";
+}
+
+<h1>Review Course Recommendations</h1>
+
+<p>Search for student recommendations by course name.</p>
+
+<form method="get">
+    <div>
+        <label asp-for="SearchCourse">Course Name</label>
+        <input asp-for="SearchCourse" />
+    </div>
+
+    <button type="submit">Search</button>
+</form>
+
+<hr />
+
+@if (Model.Recommendations.Count > 0)
+{
+    @foreach (var recommendation in Model.Recommendations)
+    {
+        <div>
+            <h2>@recommendation.Title</h2>
+
+            <p>Course: @recommendation.Course</p>
+
+            <p>Description: @recommendation.Description</p>
+
+            <p>Submitted By: @recommendation.Author</p>
+
+            <p>Submitted: @recommendation.Created</p>
+
+            <p>Current Status: @recommendation.Status</p>
+
+            <form method="post" asp-page-handler="UpdateStatus">
+                <input type="hidden"
+                       name="id"
+                       value="@recommendation.Id" />
+
+                <input type="hidden"
+                       name="SearchCourse"
+                       value="@Model.SearchCourse" />
+
+                <button type="submit"
+                        name="status"
+                        value="Approved">
+                    Approve
+                </button>
+
+                <button type="submit"
+                        name="status"
+                        value="Rejected">
+                    Reject
+                </button>
+            </form>
+        </div>
+
+        <hr />
+    }
+}
+else if (!string.IsNullOrWhiteSpace(Model.SearchCourse))
+{
+    <p>No recommendations found for this course.</p>
+}
