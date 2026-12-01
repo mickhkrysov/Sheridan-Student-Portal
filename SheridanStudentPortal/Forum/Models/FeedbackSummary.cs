@@ -1,7 +1,7 @@
 ﻿// Principal author: Kharag Singh — Course feedback and data attribution.
 using Forum.Models;
 
-namespace SheridanStudentPortal.Forum.Models
+namespace Forum.Models
 {
     // Organizes student feedback into a summary for a course.
     // Identifies common concerns and suggestions.

@@ -1,0 +1,42 @@
+﻿@page
+@model Forum.Pages.Feedback.IndexModel
+
+@{
+    ViewData["Title"] = "Course Feedback";
+}
+
+<h1>Course Feedback</h1>
+
+<p>Share your experience and suggestions about a Sheridan course.</p>
+
+<form method="post" asp-page-handler="Submit">
+
+    <div asp-validation-summary="All"></div>
+
+    <div>
+        <label asp-for="Course">Course Name</label>
+        <input asp-for="Course" required />
+    </div>
+
+    <div>
+        <label asp-for="Rating">Rating (1–5)</label>
+        <input asp-for="Rating"
+               type="number"
+               min="1"
+               max="5"
+               required />
+    </div>
+
+    <div>
+        <label asp-for="Concern">Concern</label>
+        <textarea asp-for="Concern" required></textarea>
+    </div>
+
+    <div>
+        <label asp-for="Suggestion">Suggestion for Improvement</label>
+        <textarea asp-for="Suggestion" required></textarea>
+    </div>
+
+    <button type="submit">Submit Feedback</button>
+
+</form>

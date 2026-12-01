@@ -1,0 +1,61 @@
+﻿@model List<Forum.Models.Feedback>
+
+@{
+    ViewData["Title"] = "Course Feedback";
+}
+
+<h1>Course Feedback</h1>
+
+<h2>Submit Feedback</h2>
+
+<form method="post" action="@Url.Action("Save", "Feedback")">
+    @Html.AntiForgeryToken()
+
+    <div>
+        <label for="course">Course</label>
+        <input type="text" id="course" name="course" required />
+    </div>
+
+    <div>
+        <label for="rating">Rating (1–5)</label>
+        <input type="number" id="rating" name="rating"
+               min="1" max="5" required />
+    </div>
+
+    <div>
+        <label for="concern">Concerns</label>
+        <textarea id="concern" name="concern"></textarea>
+    </div>
+
+    <div>
+        <label for="suggestion">Suggestions for Improvement</label>
+        <textarea id="suggestion" name="suggestion"></textarea>
+    </div>
+
+    <button type="submit">Submit Feedback</button>
+</form>
+
+<hr />
+
+<h2>Submitted Feedback</h2>
+
+@if (Model.Count == 0)
+{
+    <p>No feedback has been submitted for this course.</p>
+}
+else
+{
+    foreach (var feedback in Model)
+    {
+        <div>
+            <h3>@feedback.Course</h3>
+
+            <p>Rating: @feedback.Rating / 5</p>
+            <p>Concern: @feedback.Concern</p>
+            <p>Suggestion: @feedback.Suggestion</p>
+            <p>Submitted by: @feedback.Author</p>
+        </div>
+
+        <hr />
+    }
+}

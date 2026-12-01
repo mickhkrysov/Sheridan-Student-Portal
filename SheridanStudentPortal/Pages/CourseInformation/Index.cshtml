@@ -1,0 +1,60 @@
+﻿@page
+@model Forum.Pages.CourseInformation.IndexModel
+
+@{
+    ViewData["Title"] = "Course Information";
+}
+
+<h1>Course Information</h1>
+
+<h2>Search for a Course</h2>
+
+<form method="get">
+    <div>
+        <label asp-for="SearchCourse">Course Name</label>
+        <input asp-for="SearchCourse" />
+    </div>
+
+    <button type="submit">Search</button>
+</form>
+
+@if (Model.Information != null)
+{
+    <hr />
+
+    <h2>@Model.Information.Course</h2>
+
+    <p>@Model.Information.Details</p>
+
+    <p>Last Updated By: @Model.Information.UpdatedBy</p>
+
+    <p>Last Updated: @Model.Information.Updated</p>
+}
+else if (!string.IsNullOrWhiteSpace(Model.SearchCourse))
+{
+    <p>No course information was found.</p>
+}
+
+<hr />
+
+<h2>Update Course Information</h2>
+
+<form method="post" asp-page-handler="Save">
+
+    <div asp-validation-summary="All"></div>
+
+    <input type="hidden" asp-for="Id" />
+
+    <div>
+        <label asp-for="Course">Course Name</label>
+        <input asp-for="Course" required />
+    </div>
+
+    <div>
+        <label asp-for="Details">Course Details</label>
+        <textarea asp-for="Details" required></textarea>
+    </div>
+
+    <button type="submit">Save Course Information</button>
+
+</form>

@@ -1,0 +1,58 @@
+﻿@model List<Forum.Models.CourseRecommendation>
+
+@{
+    ViewData["Title"] = "Course Recommendations";
+}
+
+<h1>Course Improvement Recommendations</h1>
+
+<h2>Submitted Recommendations</h2>
+
+@if (Model.Count == 0)
+{
+    <p>No recommendations have been submitted.</p>
+}
+else
+{
+    foreach (var recommendation in Model)
+    {
+        <div>
+            <h3>@recommendation.Title</h3>
+
+            <p>Course: @recommendation.Course</p>
+
+            <p>@recommendation.Description</p>
+
+            <p>Submitted by: @recommendation.Author</p>
+
+            <p>Status: @recommendation.Status</p>
+
+            <form method="post"
+                  action="@Url.Action("UpdateStatus", "CourseRecommendation")">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="id"
+                       value="@recommendation.Id" />
+
+                <input type="hidden"
+                       name="course"
+                       value="@recommendation.Course" />
+
+                <label for="status-@recommendation.Id">
+                    Review Status
+                </label>
+
+                <select id="status-@recommendation.Id" name="status">
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+
+                <button type="submit">Update Status</button>
+            </form>
+        </div>
+
+        <hr />
+    }
+}

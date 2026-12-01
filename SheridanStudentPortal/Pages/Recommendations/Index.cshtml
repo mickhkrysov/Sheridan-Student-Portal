@@ -1,0 +1,69 @@
+﻿@page
+@model Forum.Pages.Recommendations.IndexModel
+
+@{
+    ViewData["Title"] = "Course Recommendations";
+}
+
+<h1>Course Recommendations</h1>
+
+<h2>Submit a Course Recommendation</h2>
+
+<form method="post" asp-page-handler="Save">
+
+    <div asp-validation-summary="All"></div>
+
+    <div>
+        <label asp-for="Course">Course Name</label>
+        <input asp-for="Course" required />
+    </div>
+
+    <div>
+        <label asp-for="Title">Recommendation Title</label>
+        <input asp-for="Title" required />
+    </div>
+
+    <div>
+        <label asp-for="Description">Description</label>
+        <textarea asp-for="Description" required></textarea>
+    </div>
+
+    <button type="submit">Submit Recommendation</button>
+
+</form>
+
+<hr />
+
+<h2>Search Recommendations</h2>
+
+<form method="get">
+    <div>
+        <label asp-for="SearchCourse">Course Name</label>
+        <input asp-for="SearchCourse" />
+    </div>
+
+    <button type="submit">Search</button>
+</form>
+
+@if (Model.Recommendations.Count > 0)
+{
+    <h2>Recommendations</h2>
+
+    @foreach (var recommendation in Model.Recommendations)
+    {
+        <div>
+            <h3>@recommendation.Title</h3>
+            <p>Course: @recommendation.Course</p>
+            <p>@recommendation.Description</p>
+            <p>Submitted by: @recommendation.Author</p>
+            <p>Status: @recommendation.Status</p>
+            <p>Submitted: @recommendation.Created</p>
+        </div>
+
+        <hr />
+    }
+}
+else if (!string.IsNullOrWhiteSpace(Model.SearchCourse))
+{
+    <p>No recommendations found for this course.</p>
+}

@@ -1,0 +1,57 @@
+﻿@model Forum.Models.FeedbackSummary
+
+@{
+    ViewData["Title"] = "Feedback Summary";
+}
+
+<h1>Course Feedback Summary</h1>
+
+<h2>@Model.Course</h2>
+
+<div>
+    <p>
+        <strong>Total Feedback Submissions:</strong>
+        @Model.FeedbackCount
+    </p>
+
+    <p>
+        <strong>Average Rating:</strong>
+        @Model.AverageRating.ToString("0.00") / 5
+    </p>
+</div>
+
+<hr />
+
+<h2>Common Concerns</h2>
+
+@if (Model.CommonConcerns.Count == 0)
+{
+    <p>No concerns have been submitted.</p>
+}
+else
+{
+    <ul>
+        @foreach (var concern in Model.CommonConcerns)
+        {
+            <li>@concern</li>
+        }
+    </ul>
+}
+
+<hr />
+
+<h2>Improvement Suggestions</h2>
+
+@if (Model.CommonSuggestions.Count == 0)
+{
+    <p>No suggestions have been submitted.</p>
+}
+else
+{
+    <ul>
+        @foreach (var suggestion in Model.CommonSuggestions)
+        {
+            <li>@suggestion</li>
+        }
+    </ul>
+}

@@ -1,5 +1,5 @@
 ﻿// Principal author: Kharag Singh — Course information updates.
-namespace SheridanStudentPortal.Forum.Models
+namespace Forum.Models
 {
     // Stores updated information for a Sheridan course after staff review.
     public class CourseInformation

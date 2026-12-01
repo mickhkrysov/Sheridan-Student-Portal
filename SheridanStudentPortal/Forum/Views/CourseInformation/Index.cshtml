@@ -1,0 +1,54 @@
+﻿@model Forum.Models.CourseInformation
+
+@{
+    ViewData["Title"] = "Course Information";
+}
+
+<h1>Course Information</h1>
+
+@if (Model == null)
+{
+    <p>No information has been added for this course yet.</p>
+}
+else
+{
+    <h2>@Model.Course</h2>
+
+    <p>@Model.Details</p>
+
+    <p>Last updated by: @Model.UpdatedBy</p>
+
+    <p>Last updated: @Model.Updated</p>
+}
+
+<hr />
+
+<h2>Update Course Information</h2>
+
+<form method="post"
+      action="@Url.Action("Save", "CourseInformation")">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden"
+           name="id"
+           value="@(Model?.Id ?? 0)" />
+
+    <div>
+        <label for="course">Course</label>
+        <input type="text"
+               id="course"
+               name="course"
+               value="@Model?.Course"
+               required />
+    </div>
+
+    <div>
+        <label for="details">Course Details</label>
+        <textarea id="details"
+                  name="details"
+                  required>@Model?.Details</textarea>
+    </div>
+
+    <button type="submit">Save Changes</button>
+</form>

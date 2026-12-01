@@ -1,5 +1,5 @@
 ﻿// Principal author: Kharag Singh — Course feedback and data attribution.
-namespace SheridanStudentPortal.Forum.Models
+namespace Forum.Models
 {
     // Stores feedback submitted by a student about a Sheridan course.
     // Inherits author, creation date, and ID from OwnedRecord.

@@ -1,0 +1,40 @@
+﻿@page
+@model Forum.Pages.Feedback.SearchModel
+
+@{
+    ViewData["Title"] = "Search Course Feedback";
+}
+
+<h1>Search Course Feedback</h1>
+
+<form method="get">
+    <div>
+        <label asp-for="Course">Course Name</label>
+        <input asp-for="Course" />
+    </div>
+
+    <button type="submit">Search</button>
+</form>
+
+@if (Model.FeedbackList.Count > 0)
+{
+    <h2>Feedback Results</h2>
+
+    @foreach (var feedback in Model.FeedbackList)
+    {
+        <div>
+            <h3>@feedback.Course</h3>
+            <p>Author: @feedback.Author</p>
+            <p>Rating: @feedback.Rating / 5</p>
+            <p>Concern: @feedback.Concern</p>
+            <p>Suggestion: @feedback.Suggestion</p>
+            <p>Submitted: @feedback.Created</p>
+        </div>
+
+        <hr />
+    }
+}
+else if (!string.IsNullOrWhiteSpace(Model.Course))
+{
+    <p>No feedback was found for this course.</p>
+}

@@ -1,5 +1,5 @@
 ﻿// Principal author: Kharag Singh
-namespace SheridanStudentPortal.Forum.Models
+namespace Forum.Models
 {
     //represents a sheridan college campus location
     //this location is associated with a student note

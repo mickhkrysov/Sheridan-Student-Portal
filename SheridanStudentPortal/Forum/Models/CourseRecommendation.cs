@@ -1,5 +1,5 @@
 ﻿// Principal author: Kharag Singh — Course improvement recommendations.
-namespace SheridanStudentPortal.Forum.Models
+namespace Forum.Models
 {
     // Stores suggested improvements to Sheridan courses
     // based on feedback submitted by students.

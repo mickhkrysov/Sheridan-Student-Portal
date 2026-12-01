@@ -1,8 +1,8 @@
 ﻿// Principal author: Kharag Singh — Notes functionality.
 using Forum.Data;
 using Forum.Models;
-using SheridanStudentPortal.Forum.Models;
-namespace SheridanStudentPortal.Forum.Services
+using Forum.Models;
+namespace Forum.Services
 {
     // Handles creating, viewing, updating, and deleting student notes.
     public class NoteService(ForumContext db)

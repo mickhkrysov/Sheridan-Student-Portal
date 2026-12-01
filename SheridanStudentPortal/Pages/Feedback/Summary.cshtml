@@ -1,0 +1,60 @@
+﻿@page
+@model Forum.Pages.Feedback.SummaryModel
+
+@{
+    ViewData["Title"] = "Feedback Summary";
+}
+
+<h1>Course Feedback Summary</h1>
+
+@if (Model.Summaries.Count == 0)
+{
+    <p>No feedback summaries are available.</p>
+}
+else
+{
+    @foreach (var summary in Model.Summaries)
+    {
+        <div>
+            <h2>@summary.Course</h2>
+
+            <p>Total Feedback: @summary.FeedbackCount</p>
+
+            <p>Average Rating: @summary.AverageRating / 5</p>
+
+            <h3>Common Concerns</h3>
+
+            @if (summary.CommonConcerns.Count > 0)
+            {
+                <ul>
+                    @foreach (var concern in summary.CommonConcerns)
+                    {
+                        <li>@concern</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>No common concerns reported.</p>
+            }
+
+            <h3>Common Suggestions</h3>
+
+            @if (summary.CommonSuggestions.Count > 0)
+            {
+                <ul>
+                    @foreach (var suggestion in summary.CommonSuggestions)
+                    {
+                        <li>@suggestion</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>No common suggestions reported.</p>
+            }
+        </div>
+
+        <hr />
+    }
+}

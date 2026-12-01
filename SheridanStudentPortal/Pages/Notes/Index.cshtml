@@ -1,0 +1,83 @@
+﻿@page
+@model Forum.Pages.Notes.IndexModel
+
+@{
+    ViewData["Title"] = "My Notes";
+}
+
+<h1>My Notes</h1>
+
+<h2>Create a Note</h2>
+
+<form method="post" asp-page-handler="Save">
+
+    <div>
+        <label asp-for="Title">Title</label>
+        <input asp-for="Title" required />
+    </div>
+
+    <div>
+        <label asp-for="Content">Content</label>
+        <textarea asp-for="Content" required></textarea>
+    </div>
+
+    <div>
+        <label asp-for="IsPublic">
+            <input asp-for="IsPublic" />
+            Make this note public
+        </label>
+    </div>
+
+    <div>
+        <label asp-for="ExpirationDate">Expiration Date</label>
+        <input asp-for="ExpirationDate" type="datetime-local" />
+    </div>
+
+    <div>
+        <label asp-for="LocationId">Campus Location ID</label>
+        <input asp-for="LocationId" type="number" />
+    </div>
+
+    <button type="submit">Save Note</button>
+</form>
+
+<hr />
+
+<h2>Available Notes</h2>
+
+@if (Model.Notes.Count == 0)
+{
+    <p>No notes are available.</p>
+}
+else
+{
+    @foreach (var note in Model.Notes)
+    {
+        <div>
+            <h3>@note.Title</h3>
+
+            <p>@note.Content</p>
+            <p>Author: @note.Author</p>
+            <p>Visibility: @(note.IsPublic ? "Public" : "Private")</p>
+
+            @if (note.ExpirationDate.HasValue)
+            {
+                <p>Expires: @note.ExpirationDate</p>
+            }
+
+            @if (note.Location != null)
+            {
+                <p>Location: @note.Location.Name</p>
+            }
+
+            <form method="post"
+                  asp-page-handler="Delete"
+                  asp-route-id="@note.Id">
+
+                <button type="submit">Delete</button>
+            </form>
+        </div>
+
+        <hr />
+    }
+}

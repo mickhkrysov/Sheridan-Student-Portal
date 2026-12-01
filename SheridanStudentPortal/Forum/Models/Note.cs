@@ -1,5 +1,5 @@
 ﻿// Principal author: Kharag Singh — Notes functionality and data attribution.
-namespace SheridanStudentPortal.Forum.Models
+namespace Forum.Models
 {
     // Student-created note. A note can be private or public and may have an expiration date.
     public class Note : OwnedRecord
