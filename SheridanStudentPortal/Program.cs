@@ -143,7 +143,7 @@ public partial class Program
         // MVC controller routing
         app.MapControllerRoute(
             name: "default",
-            pattern: "{controller}/{action=Index}/{id?}");
+            pattern: "{controller=Account}/{action=Login}/{id?}");
 
         // Web API routing
         app.MapControllers();
