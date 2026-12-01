@@ -7,9 +7,11 @@ namespace SheridanStudentPortal.Forum.Models
         // Gets or sets the title of the note.
         public string Title { get; set; } = "";
 
-        
+        public string Author { get; set; } = "";
+        public DateTime Created { get; set; } = DateTime.UtcNow;
+        public int Id { get; set; }
         // Gets or sets the main text/content of the note.
-        
+
         public string Content { get; set; } = "";
 
         
