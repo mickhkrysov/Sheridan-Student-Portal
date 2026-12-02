@@ -1,8 +1,16 @@
-﻿namespace SheridanStudentPortal.Domain.Foundation.Course
+﻿// Author: Aybars Ay
+// Holds the weekly time and location of a class.
+
+namespace SheridanStudentPortal.Domain.Foundation.Course
 {
-	public class TimeSlot(DateTime start, DateTime end)
+	public class TimeSlot
 	{
-		public DateTime? Start { get; set; } = start;
-		public DateTime? End { get; set; } = end;
+		public string Id { get; set; } = "";
+		public string CourseSectionId { get; set; } = "";
+
+		public DayOfWeek Day { get; set; }
+		public int StartHour { get; set; }
+		public int EndHour { get; set; }
+		public string Room { get; set; } = "";
 	}
 }

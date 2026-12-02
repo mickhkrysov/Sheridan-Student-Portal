@@ -1,14 +1,15 @@
-//Iaroslava Krysova
-// Authenticates users using SQL Server.
+// Iaroslava Krysova
+// Authenticates users and registers accounts using SQLite.
 
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using Forum.Data;
 using Forum.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Claims;
 
 namespace Forum.Controllers;
 
@@ -30,6 +31,7 @@ public class AccountController : Controller
     }
 
     /// <summary>Displays the login page.</summary>
+    [AllowAnonymous]
     [HttpGet]
     public IActionResult Login()
     {
@@ -37,6 +39,7 @@ public class AccountController : Controller
     }
 
     /// <summary>Authenticates an existing user.</summary>
+    [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(
@@ -85,6 +88,7 @@ public class AccountController : Controller
     }
 
     /// <summary>Displays the registration page.</summary>
+    [AllowAnonymous]
     [HttpGet]
     public IActionResult Register()
     {
@@ -92,15 +96,20 @@ public class AccountController : Controller
     }
 
     /// <summary>Registers a new student account.</summary>
+    [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(
-        string username, string password)
+        string? username,
+        string? password,
+        string? confirmPassword)
     {
+        username = username?.Trim() ?? "";
+
         if (string.IsNullOrWhiteSpace(username) ||
             username.Length > 100)
         {
-            ViewBag.Error = "Enter a valid username.";
+            ViewBag.Error = "Please enter a valid username.";
             return View();
         }
 
@@ -110,6 +119,12 @@ public class AccountController : Controller
             ViewBag.Error =
                 "Password must contain at least 12 characters.";
 
+            return View();
+        }
+
+        if (password != confirmPassword)
+        {
+            ViewBag.Error = "Passwords do not match.";
             return View();
         }
 
@@ -156,6 +171,7 @@ public class AccountController : Controller
     }
 
     /// <summary>Displays an authorization error.</summary>
+    [AllowAnonymous]
     public IActionResult AccessDenied()
     {
         return Content("Access denied.");

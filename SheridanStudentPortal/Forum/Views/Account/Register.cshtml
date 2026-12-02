@@ -1,6 +1,13 @@
-<div class="container mt-5" style="max-width: 450px;">
+@{
+    ViewData["Title"] = "Register";
+}
 
-    <h2>Create an account</h2>
+<div class="container mt-5"
+     style="max-width: 450px;">
+
+    <h2 class="text-center mb-4">
+        Create an account
+    </h2>
 
     @if (ViewBag.Error != null)
     {
@@ -14,21 +21,37 @@
           method="post">
 
         <div class="mb-3">
-            <label>Username</label>
+            <label class="form-label">Username</label>
 
-            <input name="username"
+            <input type="text"
+                   name="username"
                    class="form-control"
                    maxlength="100"
                    required />
         </div>
 
         <div class="mb-3">
-            <label>Password</label>
+            <label class="form-label">Password</label>
 
             <input type="password"
                    name="password"
                    class="form-control"
                    minlength="12"
+                   required />
+
+            <small class="text-muted">
+                Minimum 12 characters
+            </small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">
+                Confirm password
+            </label>
+
+            <input type="password"
+                   name="confirmPassword"
+                   class="form-control"
                    required />
         </div>
 
@@ -39,7 +62,7 @@
 
     </form>
 
-    <p class="mt-3">
+    <p class="text-center mt-3">
         Already have an account?
 
         <a asp-controller="Account"
