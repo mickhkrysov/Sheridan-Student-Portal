@@ -18,25 +18,50 @@ namespace SheridanStudentPortal.Application.ScheduleBuilder
 			_db = db;
 		}
 
+		/// <summary>Checks whether the account belongs to a student.</summary>
+		public async Task<bool> IsStudentAsync(int userId)
+		{
+			return await _db.Users.AnyAsync(user => user.Id == userId && user.Role == "Student");
+		}
+
 		/// <summary>Loads the complete course catalogue in deterministic order.</summary>
 		public async Task<List<Course>> GetCoursesAsync()
 		{
-			return await _db.ScheduleCourses.AsNoTracking()
+			List<Course> courses = await _db.ScheduleCourses.AsNoTracking()
 				.OrderBy(course => course.Id)
-				.Include(course => course.Sections.OrderBy(section => section.OptionNumber))
-				.ThenInclude(section => section.TimeSlots.OrderBy(slot => slot.Id))
+				.Include(course => course.Sections)
+				.ThenInclude(option => option.TimeSlots)
 				.ToListAsync();
+
+			foreach(Course course in courses)
+			{
+				course.Sections.Sort((first, second) => first.OptionNumber.CompareTo(second.OptionNumber));
+
+				foreach(CourseSection option in course.Sections)
+				{
+					option.TimeSlots.Sort((first, second) => string.CompareOrdinal(first.Id, second.Id));
+				}
+			}
+
+			return courses;
 		}
 
 		/// <summary>Loads a user's registered options with all their meetings.</summary>
 		public async Task<List<Registration>> GetRegistrationsAsync(int userId)
 		{
-			return await _db.ScheduleRegistrations.AsNoTracking()
+			List<Registration> registrations = await _db.ScheduleRegistrations.AsNoTracking()
 				.Where(registration => registration.UserId == userId)
 				.OrderBy(registration => registration.CourseId)
 				.Include(registration => registration.Section)
-				.ThenInclude(section => section.TimeSlots.OrderBy(slot => slot.Id))
+				.ThenInclude(option => option.TimeSlots)
 				.ToListAsync();
+
+			foreach(Registration registration in registrations)
+			{
+				registration.Section.TimeSlots.Sort((first, second) => string.CompareOrdinal(first.Id, second.Id));
+			}
+
+			return registrations;
 		}
 	}
 }

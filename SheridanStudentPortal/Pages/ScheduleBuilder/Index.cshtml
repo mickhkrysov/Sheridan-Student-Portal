@@ -1,153 +1,255 @@
 ﻿@page
-@* Author: Aybars Ay - Course selection and schedule generation. *@
+@* Author: Aybars Ay - Generates and manages the student's course schedule. *@
 @using SheridanStudentPortal.Domain.Foundation.Course
 @model SheridanStudentPortal.Pages.ScheduleBuilder.IndexModel
 @{
-	Layout = "ScheduleLayout";
 	ViewData["Title"] = "Schedule Builder";
 }
 
-<h1 class="h3">Schedule Builder</h1>
-<p class="text-muted">Winter 2027</p>
+@section Styles
+{
+	<link rel="stylesheet" href="~/css/schedule-builder.css" asp-append-version="true" />
+}
 
-<form method="post" asp-page="/ScheduleBuilder/Index" asp-page-handler="Generate">
+<h1>Schedule Builder</h1>
+<p>Winter 2027</p>
+
+<form id="scheduleBuilder" method="post" asp-page="/ScheduleBuilder/Index" asp-page-handler="Generate">
 	<input type="hidden" name="ResultIndex" value="@Model.ResultIndex" />
 
-	@if(!string.IsNullOrEmpty(Model.Error))
+	@if(TempData["RegistrationMessage"] is string message)
 	{
-		<div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert">
-			<span>@Model.Error</span>
-			<button type="submit" asp-page-handler="Dismiss" class="btn-close" aria-label="Dismiss"></button>
+		<div class="alert alert-success" role="alert">
+			@message
+			<button type="submit" asp-page-handler="Dismiss" class="btn-close float-end" aria-label="Dismiss"></button>
 		</div>
 	}
 
-	<div class="row g-3">
+	@if(!string.IsNullOrEmpty(Model.Error))
+	{
+		<div class="alert alert-warning" role="alert">
+			@Model.Error
+			<button type="submit" asp-page-handler="Dismiss" class="btn-close float-end" aria-label="Dismiss"></button>
+		</div>
+	}
+
+	<div class="row">
 		<div class="col-lg-4">
-			<div class="card p-3 mb-3">
-				<h2 class="h5">Courses</h2>
+			<h2 class="h5">Courses</h2>
+			<p>Registered courses: @Model.Registrations.Count</p>
 
-				@foreach(Course course in Model.WeeklySchedule.Courses)
-				{
-					bool registered = Model.WeeklySchedule.RegisteredSections.Any(section => section.CourseId == course.Id);
+			@foreach(Course course in Model.Courses)
+			{
+				Registration? registration = Model.Registrations.Find(item => item.CourseId == course.Id);
+				bool registered = registration is not null;
+				bool previewing = registered && Model.PreviewSection?.CourseId == course.Id;
 
-					<div class="border-bottom py-2">
-						<div class="d-flex gap-2 align-items-start">
-							<input class="form-check-input" type="checkbox" name="SelectedCourseIds"
-								   id="course-@course.Id" value="@course.Id"
-								   checked="@(!registered && Model.SelectedCourseIds.Contains(course.Id))" disabled="@registered" />
+				<div class="border-bottom py-2">
+					<input type="checkbox" name="SelectedCourseIds" id="course-@course.Id" value="@course.Id"
+						   checked="@(registered || Model.SelectedCourseIds.Contains(course.Id))" disabled="@registered" />
 
-							<label class="flex-grow-1" for="course-@course.Id">
-								<strong>@course.Code</strong><br />
-								@course.Name
+					<label for="course-@course.Id">
+						<strong>@course.Code</strong> @course.Name
+					</label>
 
-								@if(registered)
+					@if(registration is not null)
+					{
+						<p class="text-success mb-1">Registered: Option @registration.Section.OptionNumber</p>
+					}
+
+					<details id="details-@course.Id" open="@previewing">
+						<summary>@(registered ? "Details / Manage Course" : "Details")</summary>
+						<p class="text-muted">Course outline unavailable.</p>
+
+						@foreach(CourseSection option in course.Sections)
+						{
+							bool current = registration?.CourseSectionId == option.Id;
+							bool selected = Model.PreviewSection?.Id == option.Id;
+							string status = current ? "Registered" : option.IsOpen ? "Open" : "Closed";
+
+							<div class="border p-2 mb-2">
+								<strong>Option @option.OptionNumber (@status)</strong>
+
+								@foreach(TimeSlot slot in option.TimeSlots)
 								{
-									<span class="badge bg-success">Registered</span>
+									<div>@slot.Day @($"{slot.StartHour:00}:00 - {slot.EndHour:00}:00") (@slot.Room)</div>
 								}
-							</label>
-						</div>
 
-						<details class="small mt-2">
-							<summary>Details</summary>
-							<p class="text-muted mb-2">Course outline unavailable.</p>
+								@if(registration is not null && option.IsOpen && !current)
+								{
+									string color = selected ? "btn-primary" : "btn-outline-primary";
 
-							@foreach(CourseSection option in course.Sections)
+									<button type="submit" asp-page-handler="PreviewSwap" asp-route-registrationId="@registration.Id"
+											asp-route-sectionId="@option.Id" class="btn @color btn-sm mt-1">
+										@(selected ? "Previewing" : "Preview Option")
+									</button>
+								}
+							</div>
+						}
+
+						@if(registration is not null)
+						{
+							@if(previewing && Model.PreviewSection is not null)
 							{
 								<div class="mb-2">
-									<strong>Option @option.OptionNumber (@(option.IsOpen ? "Open" : "Closed"))</strong>
+									<button type="submit" asp-page-handler="Swap" asp-route-registrationId="@registration.Id"
+											asp-route-sectionId="@Model.PreviewSection.Id" class="btn btn-success btn-sm"
+											disabled="@(!string.IsNullOrEmpty(Model.Error))">
+										Confirm Swap
+									</button>
 
-									@foreach(TimeSlot slot in option.TimeSlots)
-									{
-										<div>@slot.Day @($"{slot.StartHour:00}:00 - {slot.EndHour:00}:00") (@slot.Room)</div>
-									}
+									<button type="submit" asp-page-handler="Dismiss" class="btn btn-secondary btn-sm">Cancel Preview</button>
 								</div>
 							}
 
-							<a asp-controller="Post" asp-action="Index" asp-route-q="@course.Code">Search course discussions</a><br />
-							<a asp-controller="ScheduleApi" asp-action="GetCourse" asp-route-courseId="@course.Id" target="_blank" rel="noopener">View course JSON</a>
-						</details>
-					</div>
-				}
-			</div>
+							<div class="mb-2">
+								<label>
+									<input type="checkbox" name="confirmedDropIds" value="@registration.Id" />
+									Confirm course drop
+								</label>
+
+								<button type="submit" asp-page-handler="Drop" asp-route-registrationId="@registration.Id"
+										class="btn btn-danger btn-sm">
+									Drop Course
+								</button>
+							</div>
+						}
+
+						<a asp-controller="Post" asp-action="Index" asp-route-q="@course.Code">Search course discussions</a>
+					</details>
+				</div>
+			}
 		</div>
 
 		<div class="col-lg-8">
-			<div class="card p-3 mb-3">
-				<h2 class="h5">Excluded Hours</h2>
+			<h2 class="h5">Excluded Hours</h2>
+			<p>Select hours to exclude or click a day to toggle all of its hours.</p>
 
-				<p class="small text-muted">Select hours to exclude or click a day to toggle all of its hours.</p>
+			<div class="table-responsive">
+				<table class="table table-bordered schedule-grid text-center">
+					<thead>
+						<tr>
+							<th scope="col">Time</th>
 
-				<div class="table-responsive">
-					<table class="table table-bordered schedule-grid text-center align-middle">
-						<thead>
+							@for(int day = 1 ; day <= 5 ; day++)
+							{
+								<th scope="col">
+									<button type="submit" asp-page-handler="ToggleDay" name="day" value="@day"
+											class="btn btn-outline-secondary btn-sm">
+										@((DayOfWeek)day)
+									</button>
+								</th>
+							}
+						</tr>
+					</thead>
+					<tbody>
+						@for(int hour = 8 ; hour < 22 ; hour++)
+						{
 							<tr>
-								<th scope="col">Time</th>
+								<th scope="row">@($"{hour:00}:00")</th>
 
 								@for(int day = 1 ; day <= 5 ; day++)
 								{
-									<th scope="col">
-										<button type="submit" asp-page-handler="ToggleDay" name="day" value="@day" class="btn btn-sm btn-outline-secondary">@((DayOfWeek)day)</button>
-									</th>
+									int value = day * 100 + hour;
+
+									<td class="p-0">
+										<label class="hour-cell">
+											<input type="checkbox" name="BlockedHours" value="@value"
+												   checked="@Model.BlockedHours.Contains(value)"
+												   aria-label="@($"Exclude {(DayOfWeek)day} {hour:00}:00 to {hour + 1:00}:00")" />
+										</label>
+									</td>
 								}
 							</tr>
-						</thead>
-
-						<tbody>
-							@for(int hour = 8 ; hour < 22 ; hour++)
-							{
-								<tr>
-									<th scope="row">@($"{hour:00}:00")</th>
-
-									@for(int day = 1 ; day <= 5 ; day++)
-									{
-										string token = $"{day}:{hour}";
-
-										<td class="p-0">
-											<label class="hour-cell">
-												<input type="checkbox" class="form-check-input" name="BlockedHours" value="@token"
-													   checked="@Model.BlockedHours.Contains(token)" aria-label="@($"Exclude {(DayOfWeek)day} {hour:00}:00 to {hour + 1:00}:00")" />
-											</label>
-										</td>
-									}
-								</tr>
-							}
-						</tbody>
-					</table>
-				</div>
-
-				<button class="btn btn-primary" type="submit" asp-page-handler="Generate" name="direction" value="0">Generate</button>
+						}
+					</tbody>
+				</table>
 			</div>
 
-			<div class="card p-3">
-				<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-					<h2 class="h5 mb-0">Weekly Schedule</h2>
+			<button type="submit" asp-page-handler="Generate" name="direction" value="0" class="btn btn-primary">Generate</button>
 
-					@if(Model.ResultCount > 0)
-					{
-						<div class="d-flex align-items-center gap-2">
-							<button type="submit" asp-page-handler="Generate" name="direction" value="-1" class="btn btn-outline-primary btn-sm" disabled="@(Model.ResultIndex == 0)">Previous</button>
+			<hr />
 
-							<span>@(Model.ResultIndex + 1) / @Model.ResultCount</span>
+			<h2 class="h5">Weekly Schedule</h2>
 
-							<button type="submit" asp-page-handler="Generate" name="direction" value="1" class="btn btn-outline-primary btn-sm" disabled="@(Model.ResultIndex == Model.ResultCount - 1)">Next</button>
-						</div>
-					}
-				</div>
+			@if(Model.PreviewSection is not null)
+			{
+				Course? course = Model.Courses.Find(item => item.Id == Model.PreviewSection.CourseId);
 
-				@if(Model.ResultCount > 0)
+				<p class="alert alert-info">
+					Previewing @(course?.Code ?? Model.PreviewSection.CourseId), Option @Model.PreviewSection.OptionNumber.
+					Your registration has not been changed.
+				</p>
+			}
+
+			@if(Model.ResultCount > 0)
+			{
+				<input type="hidden" name="PreviewPreferences" value="@Model.CurrentPreferences" />
+
+				foreach(CourseSection option in Model.SelectedSections)
 				{
-					<input type="hidden" name="PreviewPreferences" value="@Model.CurrentPreferences" />
-
-					foreach(CourseSection option in Model.WeeklySchedule.SelectedSections)
-					{
-						<input type="hidden" name="SelectedSectionIds" value="@option.Id" />
-					}
-
-					<p class="small text-muted">Preview only. Changes to your selection are applied when you submit the form.</p>
+					<input type="hidden" name="SelectedSectionIds" value="@option.Id" />
 				}
 
-				<partial name="WeeklySchedule" model="Model.WeeklySchedule" />
-			</div>
+				<div class="mb-2">
+					<button type="submit" asp-page-handler="Generate" name="direction" value="-1"
+							class="btn btn-outline-primary btn-sm" disabled="@(Model.ResultIndex == 0)">
+						Previous
+					</button>
+
+					<span>@(Model.ResultIndex + 1) / @Model.ResultCount</span>
+
+					<button type="submit" asp-page-handler="Generate" name="direction" value="1"
+							class="btn btn-outline-primary btn-sm" disabled="@(Model.ResultIndex == Model.ResultCount - 1)">
+						Next
+					</button>
+				</div>
+
+				<p>Generate a new schedule if you change your course selections or excluded hours.</p>
+			}
+
+			<partial name="WeeklySchedule" model="Model" />
+
+			@if(Model.ResultCount > 0)
+			{
+				<button type="submit" asp-page-handler="Register" class="btn btn-success mt-2">Register Schedule</button>
+			}
 		</div>
 	</div>
 </form>
+
+<script>
+	// Preserve the opened course details and scroll position when the form reloads.
+	const form = document.getElementById("scheduleBuilder");
+
+	form.addEventListener("submit", function () {
+		const openedDetails = [];
+
+		for (const details of form.querySelectorAll("details[open]")) {
+			openedDetails.push(details.id);
+		}
+
+		const state = { scroll: window.scrollY, openedDetails: openedDetails };
+
+		sessionStorage.setItem("scheduleBuilderState", JSON.stringify(state));
+	});
+
+	window.addEventListener("load", function () {
+		const savedState = sessionStorage.getItem("scheduleBuilderState");
+
+		if (savedState !== null) {
+			const state = JSON.parse(savedState);
+
+			for (const id of state.openedDetails) {
+				const details = document.getElementById(id);
+
+				if (details !== null) {
+					details.open = true;
+				}
+			}
+
+			sessionStorage.removeItem("scheduleBuilderState");
+			window.scrollTo({ top: state.scroll, behavior: "instant" });
+		}
+	});
+</script>

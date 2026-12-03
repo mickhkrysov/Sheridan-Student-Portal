@@ -14,6 +14,7 @@ namespace SheridanStudentPortal;
 
 public class Program
 {
+	/// <summary>Configures and starts the portal application.</summary>
 	private static async Task Main(string[] args)
 	{
 		WebApplicationBuilder builder =
@@ -57,6 +58,7 @@ public class Program
 		// Aybars Ay - Schedule Builder services
 		builder.Services.AddScoped<ScheduleQueries>();
 		builder.Services.AddTransient<ScheduleGenerator>();
+		builder.Services.AddScoped<RegistrationService>();
 
 		// Cookie authentication
 		builder.Services
@@ -80,10 +82,9 @@ public class Program
 		WebApplication app = builder.Build();
 
 		// Initialize SQLite database
-		using(var scope = app.Services.CreateScope())
+		using(IServiceScope scope = app.Services.CreateScope())
 		{
-			var db = scope.ServiceProvider
-				.GetRequiredService<ForumContext>();
+			ForumContext db = scope.ServiceProvider.GetRequiredService<ForumContext>();
 
 			await db.Database.EnsureCreatedAsync();
 			await ScheduleSeedData.InitializeAsync(db);

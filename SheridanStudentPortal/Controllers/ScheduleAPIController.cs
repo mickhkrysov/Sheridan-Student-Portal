@@ -1,10 +1,8 @@
 ﻿// Author: Aybars Ay
 // Provides the details of a course and its sections.
 
-using Forum.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using SheridanStudentPortal.Application.ScheduleBuilder;
 using SheridanStudentPortal.Domain.Foundation.Course;
 using System.Security.Claims;
@@ -16,33 +14,34 @@ namespace SheridanStudentPortal.Controllers
 	[Authorize(Roles = "Student")]
 	public class ScheduleAPIController : ControllerBase
 	{
-		/// <summary>Checks the student's account.</summary>
-		private readonly ForumContext _db;
 		/// <summary>Loads the course catalogue.</summary>
 		private readonly ScheduleQueries _queries;
 
 		/// <summary>Initializes the required services.</summary>
-		public ScheduleAPIController(ForumContext db, ScheduleQueries queries)
+		public ScheduleAPIController(ScheduleQueries queries)
 		{
-			_db = db;
 			_queries = queries;
 		}
 
 		/// <summary>Returns the requested course and all its options.</summary>
 		[HttpGet("{courseId}")]
-		public async Task<ActionResult<CourseDetailsDto>> GetCourse(string courseId)
+		public async Task<ActionResult<CourseDetailsDTO>> GetCourse(string courseId)
 		{
 			if(!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int userId) ||
-				!await _db.Users.AnyAsync(user => user.Id == userId && user.Role == "Student"))
+				!await _queries.IsStudentAsync(userId))
+			{
 				return Forbid();
+			}
 
 			List<Course> courses = await _queries.GetCoursesAsync();
 			Course? course = courses.Find(item => item.Id == courseId);
 
 			if(course is null)
+			{
 				return NotFound();
+			}
 
-			CourseDetailsDto details = new()
+			CourseDetailsDTO details = new()
 			{
 				Id = course.Id,
 				Code = course.Code,
@@ -51,7 +50,7 @@ namespace SheridanStudentPortal.Controllers
 
 			foreach(CourseSection section in course.Sections)
 			{
-				SectionDetailsDto option = new()
+				SectionDetailsDTO option = new()
 				{
 					Id = section.Id,
 					OptionNumber = section.OptionNumber,
@@ -60,7 +59,7 @@ namespace SheridanStudentPortal.Controllers
 
 				foreach(TimeSlot slot in section.TimeSlots)
 				{
-					option.TimeSlots.Add(new MeetingDetailsDto
+					option.TimeSlots.Add(new MeetingDetailsDTO
 					{
 						Day = slot.Day.ToString(),
 						StartHour = slot.StartHour,

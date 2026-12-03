@@ -13,7 +13,9 @@ namespace SheridanStudentPortal.Infrastructure.Persistence
 		public static async Task InitializeAsync(ForumContext db)
 		{
 			if(await db.ScheduleCourses.AnyAsync())
+			{
 				return;
+			}
 
 			db.ScheduleCourses.AddRange(CreateCourses());
 

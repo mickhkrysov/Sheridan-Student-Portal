@@ -1,58 +1,86 @@
-﻿@* Author: Aybars Ay - Displays the weekly meetings of registered and selected sections. *@
+﻿@* Author: Aybars Ay - Displays registered and selected course meetings. *@
 @using SheridanStudentPortal.Domain.Foundation.Course
-@model SheridanStudentPortal.Pages.ScheduleBuilder.WeeklyScheduleViewModel
+@model SheridanStudentPortal.Pages.ScheduleBuilder.IndexModel
 @{
-	List<CourseSection> sections = Model.RegisteredSections.Concat(Model.SelectedSections).ToList();
+	int firstHour = 8;
+	int lastHour = 22;
+
+	List<CourseSection> sections = new(Model.RegisteredSections);
+	sections.AddRange(Model.SelectedSections);
 }
 
-<div class="d-flex gap-3 small mb-2">
+<p>
 	<span class="badge bg-success">Registered</span>
-	<span class="badge bg-primary">Selected</span>
-</div>
+	<span class="badge bg-primary">Selected / Preview</span>
+</p>
 
 <div class="table-responsive">
-	<table class="table table-bordered schedule-grid text-center align-middle">
-		<thead>
-			<tr>
-				<th scope="col">Time</th>
+	<div class="timetable-grid">
+		<div class="timetable-cell timetable-heading" style="grid-column: 1; grid-row: 1;">Time</div>
 
-				@for(int day = 1 ; day <= 5 ; day++)
-				{
-					<th scope="col">@((DayOfWeek)day)</th>
-				}
-			</tr>
-		</thead>
+		@for(int day = 1 ; day <= 5 ; day++)
+		{
+			<div class="timetable-cell timetable-heading" style="grid-column: @(day * 2) / span 2; grid-row: 1;">
+				@((DayOfWeek)day)
+			</div>
+		}
 
-		<tbody>
-			@for(int hour = 8 ; hour < 22 ; hour++)
+		@for(int hour = firstHour ; hour < lastHour ; hour++)
+		{
+			int row = hour - firstHour + 2;
+
+			<div class="timetable-cell timetable-heading" style="grid-column: 1; grid-row: @row;">
+				@($"{hour:00}:00")
+			</div>
+
+			@for(int day = 1 ; day <= 5 ; day++)
 			{
-				<tr>
-					<th scope="row">@($"{hour:00}:00")</th>
-
-					@for(int day = 1 ; day <= 5 ; day++)
-					{
-						<td>
-							@foreach(CourseSection option in sections)
-							{
-								foreach(TimeSlot slot in option.TimeSlots)
-								{
-									if(slot.Day == (DayOfWeek)day && slot.StartHour <= hour && hour < slot.EndHour)
-									{
-										string code = Model.Courses.Find(course => course.Id == option.CourseId)?.Code ?? option.CourseId;
-										string color = Model.RegisteredSections.Contains(option) ? "bg-success" : "bg-primary";
-
-										<div class="@color text-white rounded p-1 small">
-											<strong>@code</strong><br />
-											Option @option.OptionNumber<br />
-											@slot.Room
-										</div>
-									}
-								}
-							}
-						</td>
-					}
-				</tr>
+				<div class="timetable-cell" style="grid-column: @(day * 2) / span 2; grid-row: @row;"></div>
 			}
-		</tbody>
-	</table>
+		}
+
+		@foreach(CourseSection option in sections)
+		{
+			bool registered = Model.RegisteredSections.Contains(option);
+			string color = registered ? "bg-success" : "bg-primary";
+			string code = Model.Courses.Find(course => course.Id == option.CourseId)?.Code ?? option.CourseId;
+
+			foreach(TimeSlot slot in option.TimeSlots)
+			{
+				int day = (int)slot.Day;
+				int startHour = Math.Max(slot.StartHour, firstHour);
+				int endHour = Math.Min(slot.EndHour, lastHour);
+
+				if(day < 1 || day > 5 || startHour >= endHour)
+				{
+					continue;
+				}
+
+				int column = day * 2;
+				int columnSpan = 2;
+
+				// Split the weekday only when a preview overlaps a registered meeting.
+				if(Model.HasConflict(slot, registered))
+				{
+					columnSpan = 1;
+
+					if(!registered)
+					{
+						column++;
+					}
+				}
+
+				int row = startHour - firstHour + 2;
+				int rowSpan = endHour - startHour;
+
+				<div class="timetable-meeting @color text-white"
+					 style="grid-column: @column / span @columnSpan; grid-row: @row / span @rowSpan;"
+					 title="@($"{code}, Option {option.OptionNumber}, {slot.Day} {slot.StartHour:00}:00 - {slot.EndHour:00}:00, {slot.Room}")">
+					<strong>@(code)</strong>
+					<span>Option @option.OptionNumber</span>
+					<span>@slot.Room</span>
+				</div>
+			}
+		}
+	</div>
 </div>
