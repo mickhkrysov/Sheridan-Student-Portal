@@ -1,0 +1,58 @@
+﻿@* Author: Aybars Ay - Displays the weekly meetings of registered and selected sections. *@
+@using SheridanStudentPortal.Domain.Foundation.Course
+@model SheridanStudentPortal.Pages.ScheduleBuilder.WeeklyScheduleViewModel
+@{
+	List<CourseSection> sections = Model.RegisteredSections.Concat(Model.SelectedSections).ToList();
+}
+
+<div class="d-flex gap-3 small mb-2">
+	<span class="badge bg-success">Registered</span>
+	<span class="badge bg-primary">Selected</span>
+</div>
+
+<div class="table-responsive">
+	<table class="table table-bordered schedule-grid text-center align-middle">
+		<thead>
+			<tr>
+				<th scope="col">Time</th>
+
+				@for(int day = 1 ; day <= 5 ; day++)
+				{
+					<th scope="col">@((DayOfWeek)day)</th>
+				}
+			</tr>
+		</thead>
+
+		<tbody>
+			@for(int hour = 8 ; hour < 22 ; hour++)
+			{
+				<tr>
+					<th scope="row">@($"{hour:00}:00")</th>
+
+					@for(int day = 1 ; day <= 5 ; day++)
+					{
+						<td>
+							@foreach(CourseSection option in sections)
+							{
+								foreach(TimeSlot slot in option.TimeSlots)
+								{
+									if(slot.Day == (DayOfWeek)day && slot.StartHour <= hour && hour < slot.EndHour)
+									{
+										string code = Model.Courses.Find(course => course.Id == option.CourseId)?.Code ?? option.CourseId;
+										string color = Model.RegisteredSections.Contains(option) ? "bg-success" : "bg-primary";
+
+										<div class="@color text-white rounded p-1 small">
+											<strong>@code</strong><br />
+											Option @option.OptionNumber<br />
+											@slot.Room
+										</div>
+									}
+								}
+							}
+						</td>
+					}
+				</tr>
+			}
+		</tbody>
+	</table>
+</div>

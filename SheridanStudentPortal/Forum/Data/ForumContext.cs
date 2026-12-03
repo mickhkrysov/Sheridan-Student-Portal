@@ -37,17 +37,11 @@ public class ForumContext(DbContextOptions<ForumContext> options) : DbContext(op
 			.IsUnique();
 
 		// Aybars Ay - Scheduling relationships and registration constraints
-		b.Entity<Course>().ToTable("ScheduleCourses").HasKey(course => course.Id);
-		b.Entity<CourseSection>().ToTable("ScheduleSections").HasKey(section => section.Id);
-		b.Entity<TimeSlot>().ToTable("ScheduleTimeSlots").HasKey(slot => slot.Id);
-		b.Entity<Registration>().ToTable("ScheduleRegistrations").HasKey(registration => registration.Id);
-
 		b.Entity<Course>().HasMany(course => course.Sections).WithOne()
 			.HasForeignKey(section => section.CourseId).OnDelete(DeleteBehavior.Restrict);
 		b.Entity<CourseSection>().HasMany(section => section.TimeSlots).WithOne()
 			.HasForeignKey(slot => slot.CourseSectionId).OnDelete(DeleteBehavior.Restrict);
 		b.Entity<CourseSection>().HasIndex(section => new { section.CourseId, section.OptionNumber }).IsUnique();
-		b.Entity<TimeSlot>().HasIndex(slot => slot.CourseSectionId);
 
 		b.Entity<Registration>().HasOne<User>().WithMany()
 			.HasForeignKey(registration => registration.UserId).OnDelete(DeleteBehavior.Restrict);
@@ -56,7 +50,5 @@ public class ForumContext(DbContextOptions<ForumContext> options) : DbContext(op
 		b.Entity<Registration>().HasOne(registration => registration.Section).WithMany()
 			.HasForeignKey(registration => registration.CourseSectionId).OnDelete(DeleteBehavior.Restrict);
 		b.Entity<Registration>().HasIndex(registration => new { registration.UserId, registration.CourseId }).IsUnique();
-		b.Entity<Registration>().HasIndex(registration => registration.CourseId);
-		b.Entity<Registration>().HasIndex(registration => registration.CourseSectionId);
 	}
 }

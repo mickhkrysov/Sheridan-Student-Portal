@@ -1,12 +1,25 @@
 ﻿// Author: Aybars Ay
-// Creates the Winter 2027 demo catalogue from the supplied course data.
+// Creates and populates the Winter 2027 course catalogue.
 
+using Forum.Data;
+using Microsoft.EntityFrameworkCore;
 using SheridanStudentPortal.Domain.Foundation.Course;
 
 namespace SheridanStudentPortal.Infrastructure.Persistence
 {
 	public static class ScheduleSeedData
 	{
+		/// <summary>Populates the course catalogue if it is empty.</summary>
+		public static async Task InitializeAsync(ForumContext db)
+		{
+			if(await db.ScheduleCourses.AnyAsync())
+				return;
+
+			db.ScheduleCourses.AddRange(CreateCourses());
+
+			await db.SaveChangesAsync();
+		}
+
 		/// <summary>Creates a fresh catalogue with stable course, option and meeting IDs.</summary>
 		public static List<Course> CreateCourses()
 		{

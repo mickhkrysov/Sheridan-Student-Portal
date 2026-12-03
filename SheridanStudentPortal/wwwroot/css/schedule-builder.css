@@ -1,0 +1,22 @@
+﻿/* Author: Aybars Ay - Styles the timetable and excluded hours. */
+
+.schedule-grid {
+    table-layout: fixed;
+    min-width: 560px;
+}
+
+    .schedule-grid th:first-child {
+        width: 70px;
+    }
+
+.hour-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    cursor: pointer;
+}
+
+    .hour-cell:has(input:checked) {
+        background-color: #f8d7da;
+    }

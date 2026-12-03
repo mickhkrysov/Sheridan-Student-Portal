@@ -8,10 +8,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <Folder Include="Application\ScheduleBuilder\" />
-    </ItemGroup>
-
-    <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">

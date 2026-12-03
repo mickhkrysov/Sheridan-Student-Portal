@@ -1,1 +1,44 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Sheridan Student Portal</title><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/></head><body class="bg-light"><nav class="navbar navbar-dark bg-primary"><div class="container"><a class="navbar-brand" href="/Petition">Sheridan Student Portal</a><div class="d-flex gap-3 align-items-center">@if(User.IsInRole("Student")){<a class="text-white" href="/Post">Discussions</a><a class="text-white" href="/Project">Partners</a>} @if(User.Identity?.IsAuthenticated==true){<a class="text-white" href="/Petition">Petitions</a><span class="text-white">@User.Identity.Name</span><form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-light">Log out</button></form>}</div></div></nav><main class="container py-4">@RenderBody()</main></body></html>
+<!DOCTYPE html>
+
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+	<title>Sheridan Student Portal</title>
+
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+
+<body class="bg-light">
+	<nav class="navbar navbar-dark bg-primary">
+		<div class="container">
+			<a class="navbar-brand" href="/Petition">Sheridan Student Portal</a>
+
+			<div class="d-flex gap-3 align-items-center">
+				@if(User.IsInRole("Student"))
+				{
+					<a class="text-white" href="/Post">Discussions</a>
+					<a class="text-white" asp-page="/ScheduleBuilder/Index">Schedule Builder</a>
+					<a class="text-white" href="/Project">Partners</a>
+				}
+
+				@if(User.Identity?.IsAuthenticated == true)
+				{
+					<a class="text-white" href="/Petition">Petitions</a>
+
+					<span class="text-white">@User.Identity.Name</span>
+
+					<form asp-controller="Account" asp-action="Logout" method="post">
+						<button class="btn btn-light">Log out</button>
+					</form>
+				}
+			</div>
+		</div>
+	</nav>
+
+	<main class="container py-4">
+		@RenderBody()
+	</main>
+</body>
+</html>

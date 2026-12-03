@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.EntityFrameworkCore;
 using SheridanStudentPortal.Application.ScheduleBuilder;
+using SheridanStudentPortal.Domain.Schedule;
 using SheridanStudentPortal.Infrastructure.Persistence;
 
 namespace SheridanStudentPortal;
@@ -55,6 +56,7 @@ public class Program
 
 		// Aybars Ay - Schedule Builder services
 		builder.Services.AddScoped<ScheduleQueries>();
+		builder.Services.AddTransient<ScheduleGenerator>();
 
 		// Cookie authentication
 		builder.Services
@@ -84,7 +86,7 @@ public class Program
 				.GetRequiredService<ForumContext>();
 
 			await db.Database.EnsureCreatedAsync();
-			await ScheduleDataInitializer.InitializeAsync(db);
+			await ScheduleSeedData.InitializeAsync(db);
 		}
 
 		// Error handling

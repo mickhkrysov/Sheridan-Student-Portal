@@ -21,39 +21,22 @@ namespace SheridanStudentPortal.Application.ScheduleBuilder
 		/// <summary>Loads the complete course catalogue in deterministic order.</summary>
 		public async Task<List<Course>> GetCoursesAsync()
 		{
-			List<Course> courses = await _db.ScheduleCourses.AsNoTracking()
-				.Include(course => course.Sections)
-				.ThenInclude(section => section.TimeSlots)
+			return await _db.ScheduleCourses.AsNoTracking()
+				.OrderBy(course => course.Id)
+				.Include(course => course.Sections.OrderBy(section => section.OptionNumber))
+				.ThenInclude(section => section.TimeSlots.OrderBy(slot => slot.Id))
 				.ToListAsync();
-
-			courses.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
-
-			foreach(Course course in courses)
-			{
-				course.Sections.Sort((a, b) => a.OptionNumber.CompareTo(b.OptionNumber));
-
-				foreach(CourseSection section in course.Sections)
-					section.TimeSlots.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
-			}
-
-			return courses;
 		}
 
 		/// <summary>Loads a user's registered options with all their meetings.</summary>
 		public async Task<List<Registration>> GetRegistrationsAsync(int userId)
 		{
-			List<Registration> registrations = await _db.ScheduleRegistrations.AsNoTracking()
+			return await _db.ScheduleRegistrations.AsNoTracking()
 				.Where(registration => registration.UserId == userId)
+				.OrderBy(registration => registration.CourseId)
 				.Include(registration => registration.Section)
-				.ThenInclude(section => section.TimeSlots)
+				.ThenInclude(section => section.TimeSlots.OrderBy(slot => slot.Id))
 				.ToListAsync();
-
-			registrations.Sort((a, b) => string.CompareOrdinal(a.CourseId, b.CourseId));
-
-			foreach(Registration registration in registrations)
-				registration.Section.TimeSlots.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
-
-			return registrations;
 		}
 	}
 }
